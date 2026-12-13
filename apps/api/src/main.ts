@@ -11,7 +11,7 @@ async function bootstrap() {
   const config = app.get(ConfigService)
   const origin = config.get<string>('WEB_ORIGIN', 'http://localhost:3000')
 
-  app.enableCors({ origin, credentials: true, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'] })
+  app.enableCors({ origin, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] })
   app.setGlobalPrefix('api/v1')
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }))
 

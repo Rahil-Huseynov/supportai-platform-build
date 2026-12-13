@@ -121,6 +121,7 @@ model Workspace {
   documents     Document[]
   conversations Conversation[]
   contacts      Contact[]
+  notifications Notification[]
   integrations  Integration[]
   apiKeys       ApiKey[]
   usageRecords  UsageRecord[]
@@ -296,15 +297,18 @@ model Integration {
 }
 
 model Notification {
-  id        String           @id @default(uuid()) @db.Uuid
-  userId    String           @map("user_id") @db.Uuid
-  type      NotificationType
-  title     String           @db.VarChar(160)
-  body      String           @db.VarChar(1000)
-  readAt    DateTime?        @map("read_at")
-  createdAt DateTime         @default(now()) @map("created_at")
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String           @id @default(uuid()) @db.Uuid
+  workspaceId String?          @map("workspace_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  type        NotificationType
+  title       String           @db.VarChar(160)
+  body        String           @db.VarChar(1000)
+  readAt      DateTime?        @map("read_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  workspace   Workspace?       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, readAt, createdAt])
+  @@index([workspaceId, userId, readAt, createdAt])
   @@map("notifications")
 }
 

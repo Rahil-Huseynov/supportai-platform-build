@@ -23,4 +23,4 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=builder /app ./
 EXPOSE 4000
-CMD ["sh", "-c", "pnpm --filter @supportai/api db:migrate:deploy && pnpm --filter @supportai/api start"]
+CMD ["sh", "-c", "pnpm --filter @supportai/api db:migrate:deploy && pnpm --filter @supportai/api db:seed && pnpm --filter @supportai/api start"]
