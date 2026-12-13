@@ -20,11 +20,18 @@ services:
     environment:
       PORT: 4000
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL for PostgreSQL}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-supportai}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for PostgreSQL}@postgres:5432/${POSTGRES_DB:-supportai}?schema=public
+      REDIS_URL: redis://redis:6379
+      STORAGE_LOCAL_PATH: /data/supportai
+      SEED_USER_EMAIL: ${SEED_USER_EMAIL:-}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-}
+      SEED_USER_NAME: ${SEED_USER_NAME:-Workspace Owner}
+      SEED_WORKSPACE_NAME: ${SEED_WORKSPACE_NAME:-SupportAI Workspace}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      JWT_SECRET: ${JWT_SECRET:-}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (at least 32 characters)}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET (at least 32 characters)}
+    volumes:
+      - supportai_storage:/data/supportai
     depends_on:
       postgres:
         condition: service_healthy
@@ -68,3 +75,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  supportai_storage:

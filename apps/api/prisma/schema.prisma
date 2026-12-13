@@ -7,17 +7,80 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum WorkspaceRole { OWNER ADMIN AGENT VIEWER }
-enum AgentStatus { DRAFT ACTIVE PAUSED }
-enum SourceStatus { PENDING PROCESSING READY FAILED }
-enum SourceType { PDF DOCX TXT URL }
-enum ConversationStatus { OPEN PENDING RESOLVED }
-enum ConversationChannel { WEB EMAIL WHATSAPP API }
-enum SenderType { CUSTOMER AGENT AI SYSTEM }
-enum HandoffStatus { REQUESTED ASSIGNED RESOLVED }
-enum IntegrationProvider { SLACK SHOPIFY HUBSPOT ZENDESK CUSTOM }
-enum NotificationType { HANDOFF MESSAGE USAGE SYSTEM }
-enum SubscriptionStatus { TRIAL ACTIVE PAST_DUE CANCELED }
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  AGENT
+  VIEWER
+}
+
+enum AgentStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
+enum SourceStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum SourceType {
+  PDF
+  DOCX
+  TXT
+  URL
+}
+
+enum ConversationStatus {
+  OPEN
+  PENDING
+  RESOLVED
+}
+
+enum ConversationChannel {
+  WEB
+  EMAIL
+  WHATSAPP
+  API
+}
+
+enum SenderType {
+  CUSTOMER
+  AGENT
+  AI
+  SYSTEM
+}
+
+enum HandoffStatus {
+  REQUESTED
+  ASSIGNED
+  RESOLVED
+}
+
+enum IntegrationProvider {
+  SLACK
+  SHOPIFY
+  HUBSPOT
+  ZENDESK
+  CUSTOM
+}
+
+enum NotificationType {
+  HANDOFF
+  MESSAGE
+  USAGE
+  SYSTEM
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
 
 model User {
   id             String            @id @default(uuid()) @db.Uuid
@@ -27,10 +90,23 @@ model User {
   createdAt      DateTime          @default(now()) @map("created_at")
   updatedAt      DateTime          @updatedAt @map("updated_at")
   memberships    WorkspaceMember[]
+  sessions       Session[]
   notifications  Notification[]
   auditLogs      AuditLog[]
   apiKeys        ApiKey[]
   @@map("users")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+  @@map("sessions")
 }
 
 model Workspace {
