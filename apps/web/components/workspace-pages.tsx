@@ -37,8 +37,8 @@ export default function WorkspacePages({ page, workspaceId }: Props) {
   const query = useWorkspaceQuery<Dashboard | Agent[] | Source[] | Conversation[] | Handoff[] | Contact[] | Integration[] | WorkspaceSettings>(section, page, workspaceId)
   useEffect(() => {
     if (!workspaceId) return
-    const apiUrl = new URL(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1')
-    const socket = io(apiUrl.origin, { withCredentials: true, transports: ['websocket'] })
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL, window.location.origin).origin : 'http://localhost:4000'
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || apiUrl, { withCredentials: true, transports: ['websocket'] })
     const refreshWorkspace = () => { void queryClient.invalidateQueries({ queryKey: ['workspace', workspaceId] }) }
     socket.on('connect', () => socket.emit('workspace:join', { workspaceId }))
     socket.on('workspace:changed', refreshWorkspace)

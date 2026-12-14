@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service'
 import { Queue, Worker } from 'bullmq'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import path from 'node:path'
+import * as path from 'node:path'
 import { PDFParse } from 'pdf-parse'
 import mammoth from 'mammoth'
 
@@ -13,7 +13,7 @@ type JobData = { documentId: string; sourceId: string; workspaceId: string; file
 
 function redisConnection(urlText: string) {
   const url = new URL(urlText)
-  return { host: url.hostname, port: Number(url.port || 6379), username: url.username || undefined, password: url.password || undefined, db: url.pathname.length > 1 ? Number(url.pathname.slice(1)) : 0, ...(url.protocol === 'rediss:' ? { tls: {} } : {}) }
+  return { host: url.hostname, port: Number(url.port || 6379), username: url.username ? decodeURIComponent(url.username) : undefined, password: url.password ? decodeURIComponent(url.password) : undefined, db: url.pathname.length > 1 ? Number(url.pathname.slice(1)) : 0, maxRetriesPerRequest: null, ...(url.protocol === 'rediss:' ? { tls: {} } : {}) }
 }
 
 @Injectable()
