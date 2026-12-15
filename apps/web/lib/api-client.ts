@@ -1,4 +1,34 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '/api/v1'
+function getApiBaseUrl() {
+  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim()
+  if (!configuredUrl) {
+    throw new Error('NEXT_PUBLIC_API_URL is not configured. Set it to the SupportAI API base URL, for example http://localhost:4000/api/v1.')
+  }
+
+  let parsedUrl: URL
+  try {
+    parsedUrl = new URL(configuredUrl)
+  } catch {
+    throw new Error('NEXT_PUBLIC_API_URL must be an absolute HTTP or HTTPS URL.')
+  }
+
+  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+    throw new Error('NEXT_PUBLIC_API_URL must use HTTP or HTTPS.')
+  }
+  if (parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash) {
+    throw new Error('NEXT_PUBLIC_API_URL must not contain credentials, a query string, or a fragment.')
+  }
+
+  return `${parsedUrl.origin}${parsedUrl.pathname.replace(/\/+$/, '')}`
+}
+
+export function getApiOrigin() {
+  return new URL(getApiBaseUrl()).origin
+}
+
+function apiUrl(path: string) {
+  if (!path.startsWith('/')) throw new Error('API paths must start with a slash.')
+  return `${getApiBaseUrl()}${path}`
+}
 
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
@@ -9,17 +39,21 @@ export class ApiError extends Error {
 
 let refreshInFlight: Promise<boolean> | null = null
 
+async function fetchApi(path: string, init: RequestInit = {}) {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+  const headers = new Headers(init.headers)
+  if (!headers.has('Accept')) headers.set('Accept', 'application/json')
+  if (init.body && !isFormData && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+
+  return fetch(apiUrl(path), { ...init, credentials: 'include', headers })
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit, allowRefresh = true): Promise<T> {
-  const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    credentials: 'include',
-    headers: { Accept: 'application/json', ...(init?.body && !isFormData ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
-  })
+  const response = await fetchApi(path, init)
   const refreshExcluded = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(path)
   if (response.status === 401 && allowRefresh && !refreshExcluded) {
     if (!refreshInFlight) {
-      refreshInFlight = fetch(`${API_BASE_URL}/auth/refresh`, { method: 'POST', credentials: 'include', headers: { Accept: 'application/json' } }).then((refresh) => refresh.ok).catch(() => false).finally(() => { refreshInFlight = null })
+      refreshInFlight = fetchApi('/auth/refresh', { method: 'POST' }).then((refresh) => refresh.ok).catch(() => false).finally(() => { refreshInFlight = null })
     }
     if (await refreshInFlight) return apiRequest<T>(path, init, false)
   }

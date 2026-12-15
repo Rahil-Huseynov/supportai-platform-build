@@ -15,8 +15,9 @@ export class SessionGuard implements CanActivate {
       const claims = this.auth.verify(decodeURIComponent(token))
       request.user = { id: claims.sub, email: claims.email }
       return true
-    } catch {
-      throw new UnauthorizedException('Session is invalid or expired.')
+    } catch (error) {
+      if (error instanceof UnauthorizedException) throw new UnauthorizedException('Session is invalid or expired.')
+      throw error
     }
   }
 }

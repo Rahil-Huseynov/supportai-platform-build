@@ -17,8 +17,8 @@ describe('AuthService session tokens', () => {
     expect(() => service.verify('')).toThrow(UnauthorizedException)
   })
 
-  it('fails closed when the session signing secret is missing', () => {
+  it('fails closed with a server configuration error when the signing secret is missing', () => {
     const unconfigured = new AuthService({} as PrismaService, { get: () => undefined } as unknown as ConfigService)
-    expect(() => unconfigured.verify('a.b.c')).toThrow(UnauthorizedException)
+    expect(() => unconfigured.verify('a.b.c')).toThrow('Authentication server configuration is invalid')
   })
 })

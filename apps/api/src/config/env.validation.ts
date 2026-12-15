@@ -1,14 +1,14 @@
-import { plainToInstance } from 'class-transformer'
-import { IsInt, IsOptional, IsString, Max, Min, validateSync } from 'class-validator'
+import { Type, plainToInstance } from 'class-transformer'
+import { IsInt, IsOptional, IsString, Matches, Max, Min, MinLength, validateSync } from 'class-validator'
 
 class Environment {
-  @IsInt() @Min(1) @Max(65535) @IsOptional() PORT = 4000
-  @IsString() @IsOptional() WEB_ORIGIN = 'http://localhost:3000'
-  @IsString() @IsOptional() DATABASE_URL?: string
-  @IsString() @IsOptional() REDIS_URL?: string
-  @IsString() @IsOptional() OPENAI_API_KEY?: string
-  @IsString() @IsOptional() JWT_SECRET?: string
-  @IsString() @IsOptional() JWT_REFRESH_SECRET?: string
+  @Type(() => Number) @IsInt() @Min(1) @Max(65535) PORT = 4000
+  @IsString() @Matches(/^https?:\/\/[^\s,]+$/) WEB_ORIGIN = 'http://localhost:3000'
+  @IsString() @Matches(/^postgres(?:ql)?:\/\/\S+$/) DATABASE_URL!: string
+  @IsOptional() @IsString() @Matches(/^rediss?:\/\/\S+$/) REDIS_URL?: string
+  @IsOptional() @IsString() OPENAI_API_KEY?: string
+  @IsString() @MinLength(32) JWT_SECRET!: string
+  @IsString() @MinLength(32) JWT_REFRESH_SECRET!: string
 }
 
 export function validateEnvironment(config: Record<string, unknown>) {

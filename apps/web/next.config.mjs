@@ -1,14 +1,13 @@
-/** @type {import('next').NextConfig} */
-const apiOrigin = (process.env.API_SERVER_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '')
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+/** @type {import('next').NextConfig} */
+const appRoot = path.dirname(fileURLToPath(import.meta.url))
 const nextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: path.resolve(appRoot, '../..'),
   images: {
     unoptimized: true,
-  },
-  async rewrites() {
-    return [
-      { source: '/api/v1/:path*', destination: `${apiOrigin}/api/v1/:path*` },
-    ]
   },
   async headers() {
     return [{

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiRequest, ApiError } from '@/lib/api-client'
+import { apiRequest, ApiError, getApiOrigin } from '@/lib/api-client'
 import { io } from 'socket.io-client'
 
 type Props = { page: string; workspaceId: string }
@@ -37,8 +37,7 @@ export default function WorkspacePages({ page, workspaceId }: Props) {
   const query = useWorkspaceQuery<Dashboard | Agent[] | Source[] | Conversation[] | Handoff[] | Contact[] | Integration[] | WorkspaceSettings>(section, page, workspaceId)
   useEffect(() => {
     if (!workspaceId) return
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL, window.location.origin).origin : 'http://localhost:4000'
-    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || apiUrl, { withCredentials: true, transports: ['websocket'] })
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || getApiOrigin(), { withCredentials: true, transports: ['websocket'] })
     const refreshWorkspace = () => { void queryClient.invalidateQueries({ queryKey: ['workspace', workspaceId] }) }
     socket.on('connect', () => socket.emit('workspace:join', { workspaceId }))
     socket.on('workspace:changed', refreshWorkspace)

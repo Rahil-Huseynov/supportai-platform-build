@@ -15,7 +15,7 @@ export class AuthService {
   private secret(purpose: TokenPurpose = 'access') {
     const key = purpose === 'refresh' ? 'JWT_REFRESH_SECRET' : 'JWT_SECRET'
     const secret = this.config.get<string>(key)
-    if (!secret || secret.length < 32) throw new UnauthorizedException(`Authentication is not configured. Set ${key} to at least 32 characters.`)
+    if (!secret || secret.length < 32) throw new Error(`Authentication server configuration is invalid: ${key} must contain at least 32 characters.`)
     return secret
   }
 

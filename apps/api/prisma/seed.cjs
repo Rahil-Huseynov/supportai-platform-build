@@ -17,7 +17,8 @@ async function main() {
   }
   const salt = randomBytes(16)
   const hash = scryptSync(password, salt, 64).toString('hex')
-  const user = await prisma.user.upsert({ where: { email }, update: { name }, create: { email, name, passwordHash: `scrypt:${salt.toString('hex')}:${hash}` } })
+  const passwordHash = `scrypt:${salt.toString('hex')}:${hash}`
+  const user = await prisma.user.upsert({ where: { email }, update: { name, passwordHash }, create: { email, name, passwordHash } })
   const slug = `seed-${email.split('@')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}`.slice(0, 55)
   const workspace = await prisma.workspace.upsert({ where: { slug }, update: { name: workspaceName }, create: { name: workspaceName, slug } })
   await prisma.workspaceMember.upsert({ where: { workspaceId_userId: { workspaceId: workspace.id, userId: user.id } }, update: { role: 'OWNER' }, create: { workspaceId: workspace.id, userId: user.id, role: 'OWNER' } })
