@@ -9,7 +9,7 @@ import { RealtimeService } from './realtime/realtime.service'
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
   const config = app.get(ConfigService)
-  const origin = config.get<string>('WEB_ORIGIN', 'http://localhost:3000')
+  const origin = config.get<string>('WEB_ORIGIN')?.trim() || 'http://localhost:3000'
 
   app.enableCors({ origin, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] })
   app.setGlobalPrefix('api/v1')
