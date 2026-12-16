@@ -1,5 +1,11 @@
-pmOnFail: ignore
+packages:
+  - apps/*
+  - packages/*
 
-minimumReleaseAgeExclude:
-  - '@next/*'
-  - next
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  msgpackr-extract: true
+  prisma: true

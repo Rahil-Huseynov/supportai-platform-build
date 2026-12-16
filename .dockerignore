@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.supportai-storage
+**/.pnpm-store
+.git
+.vercel
+**/.env*
+!.env.example
+*.log
+*.tsbuildinfo

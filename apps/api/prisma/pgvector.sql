@@ -1,0 +1,2 @@
+-- Reference only: the initial migration creates pgvector, the vector column, and its HNSW index.
+-- Do not execute this file separately; doing so would duplicate migration objects.
